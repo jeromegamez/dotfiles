@@ -23,6 +23,7 @@ Library/Preferences/io.rancherdesktop.profile.defaults.plist
 .config/composer/**
 .config/gcloud/**
 .config/git/keys/personal-signing.pub
+.config/karabiner/**
 .cookiecutterrc
 .gemini/**
 .local/bin/git-exclude-ai
