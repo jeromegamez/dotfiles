@@ -1,7 +1,7 @@
 # Contributing
 
-Read the [README](README.md) for the architecture, bootstrap process, repository
-layout, and maintenance workflows.
+Read the [README](README.md) for the bootstrap process, workspace conventions,
+and maintenance workflows.
 
 ## Scope
 
