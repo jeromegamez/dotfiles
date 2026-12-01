@@ -4,6 +4,7 @@ Include ~/.orbstack/ssh/config
 {{ end -}}
 Include ~/.ssh/1Password/generated-hosts.conf
 Include ~/.ssh/1Password/config
+Include ~/.ssh/config.d/*.conf
 
 Host *
 {{- if eq .chezmoi.os "darwin" }}
