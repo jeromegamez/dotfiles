@@ -10,12 +10,12 @@ Cut a new release for a personal or `beste` repository.
 ## Pre-flight
 
 1. Verify the target repo is on its target release branch (e.g. the default branch such as `main` or a version branch like `5.x`), has a clean working tree, and is up to date with `origin/<branch>`.
-2. Read `CHANGELOG.md` and inspect the `## Unreleased` section. Stop if `## Unreleased` is empty.
-3. Confirm the target version `x.y.z` and the exact release notes (the `## Unreleased` body) with the user before making any commits, tags, or releases. The `beste` GitHub organization enforces immutable releases, so mistakes cannot be edited or deleted after publishing.
+2. Read `CHANGELOG.md` and compare `## Unreleased` against `git log <latest-tag>..HEAD` (or all commits if no tag exists). Draft any missing user-facing runtime changes or missing PR/issue links matching the repo's changelog format; omit docs, tests, CI, and internal refactors that do not affect users directly. Stop if there are no unreleased entries and no user-facing commits since the latest tag.
+3. Prepare the GitHub release notes from the resulting release section body: unwrap soft-wrapped continuation lines inside paragraphs and list items into single lines (joining with a single space while preserving blank lines, headings, nested list items, and fenced code blocks), because GitHub Releases renders single newlines as hard `<br>` breaks. Leave `CHANGELOG.md` wrapped as is. Confirm the target version `x.y.z`, any proposed `CHANGELOG.md` additions/edits, and the exact release notes with the user before making any commits, tags, or releases. The `beste` GitHub organization enforces immutable releases, so mistakes cannot be edited or deleted after publishing.
 
 ## Steps
 
-1. **Update `CHANGELOG.md`**: insert `## x.y.z - YYYY-MM-DD` (today's UTC/local date) below `## Unreleased`, keeping `## Unreleased` at the top with a blank line between them.
+1. **Update `CHANGELOG.md`**: apply any confirmed changelog additions/edits and insert `## x.y.z - YYYY-MM-DD` (today's UTC/local date) below `## Unreleased`, keeping `## Unreleased` at the top with a blank line between them.
 2. **Commit**:
    ```bash
    git add CHANGELOG.md
@@ -31,8 +31,8 @@ Cut a new release for a personal or `beste` repository.
    git tag -a x.y.z -m "Release x.y.z"
    git push origin x.y.z
    ```
-6. **Publish GitHub release**: use the exact changelog section body (never `--generate-notes`):
+6. **Publish GitHub release**: pass the confirmed release notes (never `--generate-notes`):
    ```bash
-   gh release create x.y.z --title "x.y.z" --notes "<changelog section body>"
+   gh release create x.y.z --title "x.y.z" --notes "<confirmed release notes>"
    ```
 7. Report the published release URL.
