@@ -13,7 +13,6 @@ cask "ardia-browser/tap/ardia", trusted: true # Ardia browser
 cask "carbon-copy-cloner" # Hard disk backup and cloning utility
 cask "cardhop" # Contacts manager
 cask "chatgpt" # ChatGPT desktop app with Codex
-cask "cleanshot" # Screen capturing tool
 cask "discord" # Voice and text chat software
 cask "droplr" # Screenshot and screen recorder
 cask "fantastical" # Calendar software
