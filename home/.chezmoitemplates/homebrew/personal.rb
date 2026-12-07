@@ -4,6 +4,7 @@ brew "ansible" # Automate deployment, configuration, and upgrading
 brew "ansible-lint" # Checks ansible playbooks for practices and behaviour
 brew "cookiecutter" # Utility that creates projects from templates
 brew "fastfetch" # Like neofetch, but much faster because written mostly in C
+brew "firebase-cli" # Firebase command-line tools
 brew "restic" # Fast, efficient and secure backup program
 brew "streamrip" # Scriptable music downloader for Qobuz, Tidal, SoundCloud, and Deezer
 brew "yt-dlp" # Feature-rich command-line audio/video downloader
