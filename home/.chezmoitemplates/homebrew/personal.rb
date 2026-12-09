@@ -28,6 +28,8 @@ cask "mole-app" # Deep clean, analyze, and optimize app
 cask "openlogi" # Local-first alternative to Logitech Options+ for HID++ devices
 cask "orbstack" # Replacement for Docker Desktop
 cask "prismlauncher" # Minecraft launcher
+cask "raycast" # Control your tools with a few keystrokes
+cask "shottr" # Screenshot measurement and annotation tool
 cask "signal" # Instant messaging application focusing on security
 cask "steam" # Video game digital distribution service
 cask "t3-code" # Minimal GUI for AI code agents
