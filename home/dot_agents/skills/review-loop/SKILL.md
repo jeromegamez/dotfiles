@@ -11,9 +11,10 @@ Coordinate a structured review loop with a second agent or session until both si
 Infer from the user's prompt; ask only if the target or scope is unclear.
 
 - **Scope**: uncommitted changes, branch diff against base, specific commits, or a plan/document.
-- **Reviewer**: a named existing session/thread if given; otherwise a fresh review delegate using an enabled frontier model from a different family than the current session:
-  - In T3 Code, check `orchestrator_capabilities` first. When not on Claude, pick in order: Claude Opus via `antigravity`, another enabled Claude model, then another cross-family frontier model (e.g. Gemini 4 Neon/Carbon via `antigravity` or GPT/ChatGPT via `codex`). When on Claude, pick in order: Gemini 4 Neon or Carbon via `antigravity`, then an enabled GPT/ChatGPT model (e.g. via `codex`). Run each round as a new `delegate_task` (`role: "review"`) with reasoning effort set to `high` when supported (e.g. `thought_level: "high"` or `effort: "high"` in `target.options`). If no cross-family model is available, tell the user instead of silently switching.
-  - In GitHub Copilot, delegate to a custom review agent configured with another model if available; otherwise tell the user.
+- **Reviewer**: a named existing session/thread if given; otherwise one fresh review delegate from a different model family than the current session with `high` reasoning effort, preferring frontier models in order: Claude Opus, Gemini Neon/Carbon, GPT/Sol. If the user explicitly requests multiple reviewers, run them in parallel in round 1 and verify fixes with one reviewer in round 2+.
+  - **T3 Code**: check `orchestrator_capabilities`, pick the highest-priority enabled model, and run each round as a new `delegate_task` (`role: "review"`) with `high` reasoning in `target.options` (e.g. `thought_level: "high"` or `effort: "high"`).
+  - **GitHub Copilot**: run each round as a fresh review subagent via the subagent tool's `model` parameter (Copilot CLI) or a custom review agent pinned to that model (VS Code).
+  - If no enabled cross-family frontier model is available, tell the user instead of silently switching.
 - **Focus**: correctness, regressions, and maintainability unless the user specifies another focus.
 - **Max rounds**: 3 by default.
 
