@@ -22,7 +22,7 @@ Infer from the user's prompt; ask only if the target or scope is unclear.
 
 For each round (1 to max rounds):
 
-1. **Send the exact review input.** Share the current scope, user requirements, and (after round 1) what changed since the last round plus open disputes with reasoning. Instruct the reviewer to report only material issues with file/line and concrete impact, and on round 2+ to confine the review to verifying fixes, checking for regressions, and resolving open disputes.
+1. **Send the exact review input.** Share the current scope, user requirements, and (after round 1) what changed since the last round plus open disputes with reasoning. Instruct the reviewer to check callers and connected code for code changes, report only material issues with file/line and a concrete failure case, and on round 2+ confine the review to verifying fixes, checking for regressions, and resolving open disputes.
 2. **Evaluate every finding independently.** For each finding from the reviewer:
    - **Agree**: apply the fix locally (or update the plan).
    - **Disagree**: state the concrete reason with file/line or design evidence. Judge each point on merit; neither fold for agreement nor dismiss valid points defensively.
