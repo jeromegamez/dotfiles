@@ -4,3 +4,6 @@
 
 [identity.personal]
     gitSigningPublicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILzBYqepoLfC8ceqidB0Sr5vuvsPdnPETh1TCP2NE//K"
+    legacyGitSigningPublicKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIqkIsbzwB2it/lT55wH0Xabjidt7qIz6Jn9EeS/UZS3 agent-unattended@jerome.gamez.name",
+    ]

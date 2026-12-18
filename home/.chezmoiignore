@@ -28,4 +28,6 @@ Library/Preferences/io.rancherdesktop.profile.defaults.plist
 .local/bin/git-exclude-ai
 .local/bin/pi
 .pi/**
+.ssh/id_ed25519_git_signing
+.ssh/id_ed25519_git_signing.pub
 {{ end }}

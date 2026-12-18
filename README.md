@@ -49,13 +49,8 @@ Open a new terminal once apply completes.
 
 - Exclude `~/Code` from Spotlight (**System Settings > Spotlight > Search
   Privacy**).
-- On `personal` machines, generate the local Git signing key once, re-apply
-  `allowed_signers`, and register the public key on GitHub as a Signing Key:
-
-```bash
-ssh-keygen -t ed25519 -N "" -C "git-signing@jerome.gamez.name" -f ~/.ssh/id_ed25519_git_signing
-chezmoi --verbose apply ~/.config/git/allowed_signers
-```
+- Authenticate GitHub CLI (`gh auth login`), then re-apply `~/.config/git/config`
+  (and install `gh` extensions) with `chezmoi --verbose apply`.
 
 ## Workspace conventions
 
