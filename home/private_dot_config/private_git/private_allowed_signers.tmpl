@@ -1,9 +1,9 @@
 {{ if .personal -}}
 {{ .email }} {{ .identity.personal.gitSigningPublicKey }}
-{{- $agentKey := joinPath .chezmoi.homeDir ".ssh/id_ed25519_agent.pub" -}}
-{{- with stat $agentKey }}
+{{- $localSigningKey := joinPath .chezmoi.homeDir ".ssh/id_ed25519_git_signing.pub" -}}
+{{- with stat $localSigningKey }}
 {{- if eq .type "file" }}
-{{- with include $agentKey | trim }}
+{{- with include $localSigningKey | trim }}
 {{ $.email }} {{ . }}
 {{- end }}
 {{- end }}

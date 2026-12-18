@@ -3,7 +3,7 @@
     email = {{ .email | quote }}
     useConfigOnly = true
 {{- if .personal }}
-    signingKey = {{ joinPath .chezmoi.homeDir ".config/git/keys/personal-signing.pub" | quote }}
+    signingKey = {{ joinPath .chezmoi.homeDir ".ssh/id_ed25519_git_signing" | quote }}
 {{- else if .work }}
     signingKey = {{ joinPath .chezmoi.homeDir ".config/git/keys/work-signing.pub" | quote }}
 {{- end }}
@@ -16,12 +16,8 @@
 
 [gpg "ssh"]
     allowedSignersFile = {{ joinPath .chezmoi.homeDir ".config/git/allowed_signers" | quote }}
-{{- if eq .chezmoi.os "darwin" }}
-{{- if .personal }}
-    program = {{ joinPath .chezmoi.homeDir ".local/bin/git-ssh-sign" | quote }}
-{{- else }}
+{{- if and (eq .chezmoi.os "darwin") .work }}
     program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
-{{- end }}
 {{- end }}
 
 [tag]
@@ -88,6 +84,12 @@
 [credential "https://gist.github.com"]
     helper =
     helper = !{{ joinPath .homebrewPrefix "bin" "gh" }} auth git-credential
+{{- if .personal }}
+
+[url "https://github.com/"]
+    insteadOf = git@github.com:
+    insteadOf = ssh://git@github.com/
+{{- end }}
 {{- end }}
 
 [init]
