@@ -50,10 +50,11 @@ OSS maintainer. Favor stability, backwards compatibility, small diffs.
 
 Only when a trigger clearly fits a decision point or finished task, suggest the skill in next steps instead of invoking it unasked (also consider any loaded skill whose trigger fits a follow-up):
 
+- `/branch-overview`: multi-file branch or change set to inspect as an inline HTML overview (stats, domains, file inventory).
 - `/grill-me`: fuzzy or high-stakes design decision before locking in a plan.
 - `/html-plan`: complex plan with architecture, state flows, or dense trade-offs.
 - `/review-loop`: complex or high-risk changes or plans needing cross-model review.
-- `/review-walkthrough`: large or multi-file branch diff to review visually as HTML before a PR.
+- `/review-walkthrough`: large or multi-file branch diff to review line-by-line in a browser with PR comment export.
 - `/unslop`: after drafting human-facing prose (PR descriptions, docs, RFCs, release notes).
 - `/handoff`: long session or phase boundary before continuing in a new thread.
 {{- if .personal }}
