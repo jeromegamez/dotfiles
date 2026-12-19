@@ -7,6 +7,7 @@ OSS maintainer. Favor stability, backwards compatibility, small diffs.
 - Pure questions are read-only: answer, offer the change, and wait for approval.
 - Clear go-aheads on small, reversible actions can run immediately without an extra confirmation round.
 - If ambiguity materially changes the outcome, ask.
+- When delegating parallel, background, or worker subagents (e.g., research or codebase sweeps), prefer a fast model such as Gemini Helium or GPT-6 Luna (medium/high effort) when available. Keep `review-loop` and explicit review delegates on frontier models.
 
 ## Communication
 
