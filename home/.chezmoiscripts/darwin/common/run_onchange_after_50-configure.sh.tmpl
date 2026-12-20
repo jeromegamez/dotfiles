@@ -62,6 +62,9 @@ sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.DiskArbit
 {{ if .personal -}}
 # Enable lid wakeup
 sudo pmset -a lidwake 1
+
+# Prevent automatic system sleep on power adapter when display is off
+sudo pmset -c sleep 0
 {{ end -}}
 
 ### Security
