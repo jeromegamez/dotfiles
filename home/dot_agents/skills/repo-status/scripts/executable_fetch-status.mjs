@@ -53,7 +53,20 @@ query($owner: String!, $cursor: String) {
           url
           tagCommit { oid }
         }
-        issues(states: OPEN) { totalCount }
+        issues(states: OPEN, first: 50, orderBy: { field: UPDATED_AT, direction: DESC }) {
+          totalCount
+          nodes {
+            number
+            title
+            url
+            createdAt
+            updatedAt
+            author { login __typename }
+            labels(first: 5) {
+              nodes { name }
+            }
+          }
+        }
         vulnerabilityAlerts(states: OPEN) { totalCount }
         pullRequests(states: OPEN, first: 50, orderBy: { field: UPDATED_AT, direction: DESC }) {
           totalCount
@@ -101,6 +114,11 @@ function isBotAuthor(author) {
   return BOT_LOGINS.has(login);
 }
 
+function isRenovateDashboard(issue) {
+  const login = (issue.author?.login || '').toLowerCase().replace(/\[bot\]$/, '');
+  return login === 'renovate' && issue.title.trim().toLowerCase() === 'dependency dashboard';
+}
+
 function commitsSinceRelease(repo) {
   const tagOid = repo.latestRelease?.tagCommit?.oid;
   const history = repo.defaultBranchRef?.target?.history?.nodes;
@@ -130,6 +148,19 @@ function fetchOwner(owner) {
         mergeable: pr.mergeable,
         ci: pr.commits.nodes[0]?.commit?.statusCheckRollup?.state ?? null,
       }));
+      const excludedIssues = r.issues.nodes.filter(isRenovateDashboard).length;
+      const issues = r.issues.nodes
+        .filter((issue) => !isRenovateDashboard(issue))
+        .map((issue) => ({
+          number: issue.number,
+          title: issue.title,
+          url: issue.url,
+          author: issue.author?.login ?? 'ghost',
+          isBot: isBotAuthor(issue.author),
+          labels: issue.labels.nodes.map((l) => l.name),
+          createdAt: issue.createdAt,
+          updatedAt: issue.updatedAt,
+        }));
       repos.push({
         owner: ro.login,
         name: r.name,
@@ -147,7 +178,8 @@ function fetchOwner(owner) {
             }
           : null,
         commitsSinceRelease: commitsSinceRelease(r),
-        openIssues: r.issues.totalCount,
+        openIssues: Math.max(0, r.issues.totalCount - excludedIssues),
+        issues,
         dependabotAlerts: r.vulnerabilityAlerts.totalCount,
         openPrCount: r.pullRequests.totalCount,
         pullRequests: prs,

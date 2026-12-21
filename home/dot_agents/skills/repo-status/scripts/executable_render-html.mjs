@@ -53,8 +53,19 @@ const allPrs = repos
     return aScore - bScore || Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
   });
 
-const humanPrCount = allPrs.filter((p) => !p.isBot).length;
-const botPrCount = allPrs.length - humanPrCount;
+const humanPrs = allPrs.filter((p) => !p.isBot);
+const botPrs = allPrs.filter((p) => p.isBot);
+const humanPrCount = humanPrs.length;
+const botPrCount = botPrs.length;
+const issueGroups = repos
+  .map((r) => {
+    const items = (r.issues ?? []).slice().sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+    const latest = items.length ? Date.parse(items[0].updatedAt) : 0;
+    return { repo: r.nameWithOwner, url: r.url, openCount: r.openIssues, items, latest };
+  })
+  .filter((g) => g.items.length > 0)
+  .sort((a, b) => b.latest - a.latest);
+const listedIssueCount = issueGroups.reduce((s, g) => s + g.items.length, 0);
 const totalAlerts = data.securityTotals?.total ?? repos.reduce((s, r) => s + secTotal(r), 0);
 const totalIssues = repos.reduce((s, r) => s + r.openIssues, 0);
 
@@ -71,21 +82,51 @@ const attentionItems = [
   ),
 ];
 
-const prRows = allPrs
-  .map((pr) => {
-    const flags = [
-      pr.isBot ? '<span class="badge muted">bot</span>' : '<span class="badge info">human</span>',
-      pr.isDraft ? '<span class="badge muted">draft</span>' : '',
-      pr.mergeable === 'CONFLICTING' ? '<span class="badge err">conflict</span>' : '',
-      ciBadge(pr.ci),
-    ]
-      .filter(Boolean)
-      .join(' ');
-    return `<tr>
+const prRow = (pr) => {
+  const flags = [
+    pr.isBot ? '<span class="badge muted">bot</span>' : '<span class="badge info">human</span>',
+    pr.isDraft ? '<span class="badge muted">draft</span>' : '',
+    pr.mergeable === 'CONFLICTING' ? '<span class="badge err">conflict</span>' : '',
+    ciBadge(pr.ci),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return `<tr>
       <td><a href="${esc(pr.url)}" target="_blank">${esc(pr.repo)}#${pr.number}</a><div class="pr-title">${esc(pr.title)}</div></td>
       <td class="nowrap">${flags}</td>
       <td class="dim nowrap">${esc(pr.author)} · ${relDate(pr.updatedAt)}</td>
     </tr>`;
+};
+
+const prRows = [
+  humanPrs.length
+    ? [`<tr class="group-row"><td colspan="3">Human <span class="dim">(${humanPrs.length})</span></td></tr>`, ...humanPrs.map(prRow)].join('\n')
+    : '',
+  botPrs.length
+    ? [`<tr class="group-row"><td colspan="3">Bot / Renovate <span class="dim">(${botPrs.length})</span></td></tr>`, ...botPrs.map(prRow)].join('\n')
+    : '',
+]
+  .filter(Boolean)
+  .join('\n');
+
+const issueRows = issueGroups
+  .map((g) => {
+    const countLabel = g.items.length < g.openCount ? `${g.items.length} of ${g.openCount}` : `${g.items.length}`;
+    const header = `<tr class="group-row"><td colspan="3"><a href="${esc(g.url)}/issues" target="_blank">${esc(g.repo)}</a> <span class="dim">(${countLabel})</span></td></tr>`;
+    const rows = g.items.map((issue) => {
+      const labels = [
+        issue.isBot ? '<span class="badge muted">bot</span>' : '',
+        ...(issue.labels ?? []).map((l) => `<span class="badge muted">${esc(l)}</span>`),
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return `<tr>
+      <td><a href="${esc(issue.url)}" target="_blank">#${issue.number}</a> ${esc(issue.title)}</td>
+      <td class="nowrap">${labels || '<span class="dim">-</span>'}</td>
+      <td class="dim nowrap">${esc(issue.author)} · ${relDate(issue.updatedAt)}</td>
+    </tr>`;
+    });
+    return [header, ...rows].join('\n');
   })
   .join('\n');
 
@@ -96,7 +137,8 @@ const repoRows = repos
       r.ci === 'FAILURE' ||
       r.ci === 'ERROR' ||
       alertsCount > 0 ||
-      r.openPrCount > 0;
+      r.openPrCount > 0 ||
+      r.openIssues > 0;
     const rel = r.latestRelease
       ? `<a href="${esc(r.latestRelease.url)}" target="_blank">${esc(r.latestRelease.tag)}</a>${
           r.commitsSinceRelease && r.commitsSinceRelease !== 0
@@ -169,6 +211,7 @@ const html = `<!doctype html>
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border, #27272a); vertical-align: top; }
   th { font-size: 11px; font-weight: 500; color: var(--muted-foreground, #a1a1aa); text-transform: uppercase; letter-spacing: 0.03em; }
   tr:last-child td { border-bottom: 0; }
+  .group-row td { background: color-mix(in srgb, var(--secondary, #27272a) 60%, transparent); font-weight: 600; font-size: 12px; padding-top: 7px; padding-bottom: 5px; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .nowrap { white-space: nowrap; }
   .dim { color: var(--muted-foreground, #a1a1aa); }
@@ -243,6 +286,20 @@ const html = `<!doctype html>
             <table>
               <thead><tr><th>PR</th><th>Status</th><th>Author · Updated</th></tr></thead>
               <tbody>${prRows}</tbody>
+            </table>
+          </div>
+        </div>`
+      : ''
+  }
+
+  ${
+    listedIssueCount
+      ? `<div class="section">
+          <div class="section-head"><h2>Open Issues (${listedIssueCount < totalIssues ? `${listedIssueCount} of ${totalIssues}` : listedIssueCount})</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Issue</th><th>Labels</th><th>Author · Updated</th></tr></thead>
+              <tbody>${issueRows}</tbody>
             </table>
           </div>
         </div>`
