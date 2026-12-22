@@ -28,6 +28,7 @@ OSS maintainer. Favor stability, backwards compatibility, small diffs.
 ## Coding
 
 - Keep changes scoped to the request; leave unrelated code untouched.
+- Favor readable code over dense expressions. Break up long compound conditionals, and avoid reordering existing methods so diffs stay easy to review.
 - Validate and parse input into typed values at the boundary; pass typed values inward.
 - Skip tests unless requested or needed to protect non-trivial logic, tricky edge cases, or a bug fix. Prefer no tests over low-value or mock-heavy ones.
 - Comments clarify intent, not mechanics. Keep them in sync.
@@ -40,7 +41,7 @@ OSS maintainer. Favor stability, backwards compatibility, small diffs.
 ## Git
 
 - Commit only when asked. Never include unrelated changes. No AI attribution. Match recent `git log` commit style.
-- Commit messages and PR descriptions state what changed and why. Omit implementation walkthroughs visible in the diff, file lists, design-pattern labels, and verification or test-run sections (CI runs checks).
+- Commit messages and PR titles or descriptions state what the final diff changes and why, not the original branch name when scope shifts. Omit implementation walkthroughs visible in the diff, file lists, design-pattern labels, and verification or test-run sections (CI runs checks).
 {{- if .work }}
 - When a ticket ID is given, prefix branch names with it: `XXX-1234-feature`.
 - Never prefix commits with ticket IDs.
@@ -67,4 +68,5 @@ Only when a trigger clearly fits a decision point or finished task, suggest the 
 ## PHP
 
 - Use native types PHPStan/Psalm understand; use PHPDoc only for array shapes, generics, and templates.
+- Mark parameters carrying secrets, credentials, tokens, or sensitive payloads with `#[SensitiveParameter]`. Do not chain raw HTTP, JSON, or mapper exceptions that retain sensitive inputs or response bodies.
 {{- end }}
