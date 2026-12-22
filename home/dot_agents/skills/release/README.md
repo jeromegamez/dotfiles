@@ -1,6 +1,6 @@
 # release
 
-Cuts a new release for a personal or `beste` repository. It updates `CHANGELOG.md`, commits, pushes, waits for CI if triggered, tags, and publishes a GitHub release.
+Cuts a new release for a personal or `beste` repository. It updates `CHANGELOG.md`, commits, pushes, waits for CI if triggered, tags, and publishes a GitHub release. It is opt-in (`disable-model-invocation: true`).
 
 ## How it works
 

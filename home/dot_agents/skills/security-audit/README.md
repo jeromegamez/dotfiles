@@ -1,6 +1,6 @@
 # security-audit
 
-Fetches and triages open GitHub security findings across `beste` and `jeromegamez` repositories. It covers security advisories, secret scanning, Dependabot alerts, and code scanning findings.
+Fetches and triages open GitHub security findings across `beste` and `jeromegamez` repositories. It covers security advisories, secret scanning, Dependabot alerts, and code scanning findings. It is opt-in (`disable-model-invocation: true`).
 
 ## How it works
 

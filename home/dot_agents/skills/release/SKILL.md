@@ -1,6 +1,7 @@
 ---
 name: release
 description: "Cut a new release for a personal or beste repository: update CHANGELOG.md, commit, push, wait for CI if triggered, create and push an annotated tag, and publish a GitHub release from the changelog section."
+disable-model-invocation: true
 ---
 
 # Release

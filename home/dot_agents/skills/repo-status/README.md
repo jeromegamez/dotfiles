@@ -1,6 +1,6 @@
 # repo-status
 
-Generates a status dashboard for all unarchived, non-fork repositories across `beste` and `jeromegamez`. It covers CI status, open PRs, open issues, security alerts, latest releases, and recent activity.
+Generates a status dashboard for all unarchived, non-fork repositories across `beste` and `jeromegamez`. It covers CI status, open PRs, open issues, security alerts, latest releases, and recent activity. It is opt-in (`disable-model-invocation: true`).
 
 ## How it works
 

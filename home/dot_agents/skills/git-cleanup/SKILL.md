@@ -1,6 +1,7 @@
 ---
 name: git-cleanup
 description: Clean up local Git branches and worktrees. Use when pruning merged or squash-merged branches, removing stale worktrees, or triaging old WIP branches.
+disable-model-invocation: true
 ---
 
 # Git Cleanup

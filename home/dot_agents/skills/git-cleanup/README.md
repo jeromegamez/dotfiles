@@ -1,6 +1,6 @@
 # git-cleanup
 
-Audits local Git branches and linked worktrees in a repository, removes only verified-safe items, and asks before touching anything unmerged or dirty.
+Audits local Git branches and linked worktrees in a repository, removes only verified-safe items, and asks before touching anything unmerged or dirty. It is opt-in (`disable-model-invocation: true`).
 
 ## How it works
 

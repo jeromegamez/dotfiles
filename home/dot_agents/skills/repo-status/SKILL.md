@@ -1,6 +1,7 @@
 ---
 name: repo-status
 description: "Fetch and render a status overview of all unarchived, non-fork repositories across beste and jeromegamez (CI, open PRs, issues, Dependabot alerts, unreleased commits, activity)."
+disable-model-invocation: true
 ---
 
 # Repo Status

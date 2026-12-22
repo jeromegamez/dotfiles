@@ -1,6 +1,7 @@
 ---
 name: security-audit
 description: "Fetch and triage open GitHub security advisories (including private vulnerability reports), Dependabot alerts, code scanning findings, and secret scanning alerts across beste and jeromegamez repositories."
+disable-model-invocation: true
 ---
 
 # Security Audit
