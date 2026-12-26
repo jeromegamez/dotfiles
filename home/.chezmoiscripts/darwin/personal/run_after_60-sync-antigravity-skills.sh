@@ -8,8 +8,28 @@ shared_dir="$HOME/.agents/skills"
 pi_ponytail_dir="$HOME/.pi/agent/npm/node_modules/@dietrichgebert/ponytail/skills"
 copilot_ponytail_dir="$HOME/.copilot/installed-plugins/ponytail/ponytail/skills"
 
+is_managed_target() {
+    case "$1" in
+        "$shared_dir"/* | "$pi_ponytail_dir"/* | "$copilot_ponytail_dir"/*)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
 if [[ -L "$target_dir" ]]; then
-    rm -- "$target_dir"
+    target_link="$(readlink "$target_dir")"
+    case "$target_link" in
+        "../../.agents/skills" | "$shared_dir")
+            rm -- "$target_dir"
+            ;;
+        *)
+            echo "Refusing to replace unfamiliar symlink at $target_dir -> $target_link" >&2
+            exit 1
+            ;;
+    esac
 fi
 mkdir -p "$target_dir"
 
@@ -39,11 +59,17 @@ if ((${#source_dirs[@]} > 0)); then
             desired_names="${desired_names}${skill_name}|"
 
             link_path="$target_dir/$skill_name"
-            if [[ -e "$link_path" && ! -L "$link_path" ]]; then
+            if [[ -L "$link_path" ]]; then
+                existing_target="$(readlink "$link_path")"
+                if ! is_managed_target "$existing_target"; then
+                    continue
+                fi
+                if [[ "$existing_target" != "$skill_dir" ]]; then
+                    ln -sfn "$skill_dir" "$link_path"
+                fi
+            elif [[ -e "$link_path" ]]; then
                 continue
-            fi
-
-            if [[ ! -L "$link_path" || "$(readlink "$link_path")" != "$skill_dir" ]]; then
+            else
                 ln -sfn "$skill_dir" "$link_path"
             fi
         done
@@ -55,18 +81,13 @@ for existing in "$target_dir"/*; do
         continue
     fi
 
-    if [[ ! -e "$existing" ]]; then
-        rm -- "$existing"
+    existing_name="${existing##*/}"
+    existing_target="$(readlink "$existing")"
+    if ! is_managed_target "$existing_target"; then
         continue
     fi
 
-    existing_name="${existing##*/}"
-    existing_target="$(readlink "$existing")"
-    case "$existing_target" in
-        "$shared_dir"/* | "$pi_ponytail_dir"/* | "$copilot_ponytail_dir"/*)
-            if [[ "$desired_names" != *"|$existing_name|"* ]]; then
-                rm -- "$existing"
-            fi
-            ;;
-    esac
+    if [[ ! -e "$existing" || "$desired_names" != *"|$existing_name|"* ]]; then
+        rm -- "$existing"
+    fi
 done

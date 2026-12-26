@@ -20,6 +20,11 @@ cat <<'EOF' >"$pam_tmp"
 auth       sufficient     pam_tid.so
 EOF
 
-if ! cmp -s "$pam_tmp" "$pam_target" 2>/dev/null; then
+if [[ ! -e "$pam_target" && ! -L "$pam_target" ]]; then
     sudo install -o root -g wheel -m 0444 "$pam_tmp" "$pam_target"
+elif [[ -f "$pam_target" && ! -L "$pam_target" ]] && cmp -s "$pam_tmp" "$pam_target"; then
+    :
+else
+    echo "Refusing to overwrite existing unmanaged $pam_target; review and update it manually." >&2
+    exit 1
 fi

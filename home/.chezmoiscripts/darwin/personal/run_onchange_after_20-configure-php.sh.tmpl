@@ -9,11 +9,13 @@ php_versions=(
 )
 
 configured=0
+missing=0
 
 for version in "${php_versions[@]}"; do
     conf_dir="{{ .homebrewPrefix }}/etc/php/${version}/conf.d"
     if [[ ! -d "$conf_dir" ]]; then
         echo "Missing PHP configuration directory: $conf_dir" >&2
+        missing=$((missing + 1))
         continue
     fi
 
@@ -23,6 +25,11 @@ xdebug.mode = off
 EOF
     configured=$((configured + 1))
 done
+
+if ((missing > 0)); then
+    echo "Failed to configure $missing declared PHP version(s)" >&2
+    exit 1
+fi
 
 if ((configured == 0)); then
     echo "No PHP configuration directories were found to configure" >&2

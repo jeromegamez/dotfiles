@@ -3,7 +3,7 @@
 set -euo pipefail
 
 {{- if eq .chezmoi.os "darwin" }}
-gh_bin={{ joinPath .homebrewPrefix "bin" "gh" | quote }}
+gh_bin={{ joinPath .homebrewPrefix "bin" "gh" | shellQuote }}
 {{- else }}
 gh_bin="$(command -v gh || true)"
 {{- end }}
@@ -16,6 +16,7 @@ fi
 # Extension listing is local-only, but gh still requires an authentication
 # context. Supply a non-secret placeholder when no token is exported.
 installed_extensions="$(GH_TOKEN="${GH_TOKEN:-not-required}" "$gh_bin" extension list)"
+skipped_unauthenticated=0
 
 install_extension() {
     local repository="$1"
@@ -28,15 +29,20 @@ install_extension() {
     fi
 
     if [[ -z "${GH_TOKEN:-}" ]] && ! "$gh_bin" auth status >/dev/null 2>&1; then
-        echo "GitHub CLI is not authenticated; run 'gh auth login' and rerun 'chezmoi apply'" >&2
-        exit 1
+        echo "Skipping GitHub CLI extension $repository: gh is not authenticated; run 'gh auth login' and rerun 'chezmoi apply'" >&2
+        skipped_unauthenticated=$((skipped_unauthenticated + 1))
+        return
     fi
 
     "$gh_bin" extension install "$repository"
 }
 
 {{- range .gh.extensions }}
-install_extension {{ . | quote }}
+install_extension {{ . | shellQuote }}
 {{- end }}
 
-echo "✓ Synchronized GitHub CLI extensions"
+if ((skipped_unauthenticated > 0)); then
+    echo "Skipped $skipped_unauthenticated GitHub CLI extension(s) until 'gh auth login' is completed" >&2
+else
+    echo "✓ Synchronized GitHub CLI extensions"
+fi
