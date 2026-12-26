@@ -12,9 +12,50 @@ required_packages=(
 {{- end }}
 )
 
+resolve_effective_package_source() {
+    local package="$1"
+    local settings_file="$settings_dir/settings.json"
+
+    if [[ ! -f "$settings_file" ]]; then
+        printf '%s\n' "$package"
+        return
+    fi
+
+    python3 - "$settings_file" "$package" <<'PY'
+import json
+import re
+import sys
+
+settings_path, desired = sys.argv[1], sys.argv[2]
+pattern = re.compile(r"^(npm:(?:@[^/]+/)?[^@]+)@.+$")
+
+try:
+    with open(settings_path, encoding="utf-8") as fh:
+        data = json.load(fh)
+except (OSError, json.JSONDecodeError):
+    print(desired)
+    raise SystemExit(0)
+
+packages = data.get("packages") if isinstance(data, dict) else None
+if isinstance(packages, list):
+    for entry in packages:
+        src = None
+        if isinstance(entry, str):
+            src = entry
+        elif isinstance(entry, dict) and isinstance(entry.get("source"), str):
+            src = entry["source"]
+        if src and pattern.sub(r"\1", src) == desired:
+            print(src)
+            raise SystemExit(0)
+
+print(desired)
+PY
+}
+
 install_required_package() {
     local package="$1"
     local package_name="${package#npm:}"
+    local install_source
 
     if [[ "$package" != npm:* || ! "$package_name" =~ ^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$ ]]; then
         echo "Unsupported required Pi package source: $package" >&2
@@ -22,8 +63,9 @@ install_required_package() {
     fi
 
     if [[ ! -d "$settings_dir/npm/node_modules/$package_name" ]]; then
-        echo "==> Install required Pi package $package"
-        "$pi_launcher" install "$package"
+        install_source="$(resolve_effective_package_source "$package")"
+        echo "==> Install required Pi package $install_source"
+        "$pi_launcher" install "$install_source"
     fi
 }
 

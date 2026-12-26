@@ -6,7 +6,9 @@
 {{-   $orig = fromJson $raw -}}
 {{- end -}}
 {{- $cfg := deepCopy $orig -}}
-{{- $cfg = setValueAtPath "defaultProjectTrust" "always" $cfg -}}
+{{- if not (hasKey $cfg "defaultProjectTrust") -}}
+{{-   $cfg = setValueAtPath "defaultProjectTrust" "always" $cfg -}}
+{{- end -}}
 {{- $cfg = setValueAtPath "quietStartup" "header" $cfg -}}
 {{- $cfg = setValueAtPath "showCacheMissNotices" true $cfg -}}
 {{- $packages := list -}}
