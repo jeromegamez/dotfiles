@@ -47,7 +47,7 @@ if [[ -x "$xdg_bin_dir/chezmoi" ]]; then
         chezmoi_github_token="$(gh auth token 2>/dev/null || true)"
     fi
     if [[ -n "$chezmoi_github_token" ]]; then
-        run_step "chezmoi upgrade" env GITHUB_TOKEN="$chezmoi_github_token" "$xdg_bin_dir/chezmoi" --verbose upgrade || true
+        GITHUB_TOKEN="$chezmoi_github_token" run_step "chezmoi upgrade" "$xdg_bin_dir/chezmoi" --verbose upgrade || true
     else
         run_step "chezmoi upgrade" "$xdg_bin_dir/chezmoi" --verbose upgrade || true
     fi

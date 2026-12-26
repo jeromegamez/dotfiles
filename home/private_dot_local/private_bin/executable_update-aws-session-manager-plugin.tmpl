@@ -51,17 +51,16 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 get_latest_version() {
-    local github_token="${GITHUB_TOKEN:-}"
-    local curl_args=(-fsSL)
+    local release_json=""
 
-    if [[ -z "$github_token" && -x "$gh_bin" ]]; then
-        github_token="$("$gh_bin" auth token 2>/dev/null || true)"
-    fi
-    if [[ -n "$github_token" ]]; then
-        curl_args+=(-H "Authorization: Bearer $github_token")
+    if [[ -x "$gh_bin" ]] && { [[ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ]] || "$gh_bin" auth status >/dev/null 2>&1; }; then
+        if release_json="$("$gh_bin" api repos/aws/session-manager-plugin/releases/latest 2>/dev/null)"; then
+            python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))' <<<"$release_json"
+            return
+        fi
     fi
 
-    curl "${curl_args[@]}" "https://api.github.com/repos/aws/session-manager-plugin/releases/latest" |
+    curl -fsSL "https://api.github.com/repos/aws/session-manager-plugin/releases/latest" |
         python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))'
 }
 
