@@ -10,25 +10,77 @@ import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 const CONCURRENCY = 8;
+const MAX_BUFFER = 20 * 1024 * 1024;
+const PERSONAL_OWNER = 'jeromegamez';
 
 const rawArgs = process.argv.slice(2);
 const asJson = rawArgs.includes('--json');
 const targets = rawArgs.filter((a) => a !== '--json');
 
-async function ghApi(endpoint) {
-  try {
-    const { stdout } = await execFileAsync('gh', ['api', '--paginate', endpoint], {
-      encoding: 'utf8',
-      maxBuffer: 20 * 1024 * 1024,
-    });
-    // `gh api --paginate` concatenates JSON arrays across pages (`[...][...]`)
-    const trimmed = stdout.trim();
-    if (!trimmed) return [];
-    return JSON.parse(trimmed.replace(/\]\s*\[/g, ','));
-  } catch {
-    // shortcut: 403/404 from repos with a feature disabled are ignored; upgrade if we need to audit which repos lack scanning
-    return [];
+const FEATURE_UNAVAILABLE_PATTERNS = [
+  /dependabot alerts are disabled/i,
+  /vulnerability alerts are disabled/i,
+  /code scanning is not enabled/i,
+  /no analysis found/i,
+  /secret scanning is disabled/i,
+  /advanced security must be enabled/i,
+  /repository security advisories are disabled/i,
+  /security advisories are disabled/i,
+  /private vulnerability reporting is disabled/i,
+];
+
+const HARD_FAILURE_PATTERNS = [
+  /rate limit/i,
+  /abuse detection/i,
+  /bad credentials/i,
+  /requires authentication/i,
+  /resource not accessible/i,
+  /must have admin/i,
+  /needs admin/i,
+  /saml|sso/i,
+];
+
+function formatError(err) {
+  const detail = (err?.stderr || err?.message || String(err)).trim();
+  return detail.split('\n')[0];
+}
+
+function isFeatureUnavailableError(err) {
+  if (!err || err instanceof SyntaxError || err.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
+    return false;
   }
+  const text = `${err.stderr || ''}\n${err.message || ''}`;
+  if (!/\bHTTP\s+(403|404)\b/i.test(text)) {
+    return false;
+  }
+  if (HARD_FAILURE_PATTERNS.some((re) => re.test(text))) {
+    return false;
+  }
+  return FEATURE_UNAVAILABLE_PATTERNS.some((re) => re.test(text));
+}
+
+async function ghApiSingle(endpoint) {
+  const { stdout } = await execFileAsync('gh', ['api', endpoint], {
+    encoding: 'utf8',
+    maxBuffer: MAX_BUFFER,
+  });
+  return JSON.parse(stdout);
+}
+
+async function ghApiPaginated(endpoint) {
+  const { stdout } = await execFileAsync('gh', ['api', '--paginate', '--slurp', endpoint], {
+    encoding: 'utf8',
+    maxBuffer: MAX_BUFFER,
+  });
+  const trimmed = stdout.trim();
+  if (!trimmed) {
+    throw new Error(`Empty JSON response for ${endpoint}`);
+  }
+  const parsed = JSON.parse(trimmed);
+  if (!Array.isArray(parsed)) {
+    throw new Error(`Unexpected JSON response for ${endpoint}`);
+  }
+  return parsed.every((page) => Array.isArray(page)) ? parsed.flat() : parsed;
 }
 
 async function mapPool(items, limit, fn) {
@@ -44,8 +96,23 @@ async function mapPool(items, limit, fn) {
   return results;
 }
 
+function extractAdvisoryRepo(advisory, fallbackRepo) {
+  if (advisory.repository?.full_name) {
+    return advisory.repository.full_name;
+  }
+  if (typeof advisory.url === 'string') {
+    const apiMatch = advisory.url.match(/\/repos\/([^/]+\/[^/]+)\/security-advisories(?:\/|$)/);
+    if (apiMatch) return apiMatch[1];
+  }
+  if (typeof advisory.html_url === 'string') {
+    const htmlMatch = advisory.html_url.match(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/security\/advisories(?:\/|$)/);
+    if (htmlMatch) return htmlMatch[1];
+  }
+  return fallbackRepo || '';
+}
+
 const mapAdvisory = (repo) => (a) => ({
-  repo: a.repository?.full_name || repo,
+  repo: extractAdvisoryRepo(a, repo),
   id: a.ghsa_id,
   state: a.state,
   severity: a.severity || 'unknown',
@@ -102,35 +169,76 @@ try {
   process.exit(1);
 }
 
+const out = { advisories: [], dependabot: [], codeScanning: [], secretScanning: [], errors: [] };
+
 let tasks = [];
 if (targets.length > 0) {
   tasks = buildTasks(targets);
 } else {
   tasks.push(
-    { kind: 'advisories', repo: '', endpoint: 'orgs/beste/security-advisories?per_page=100' },
-    { kind: 'dependabot', repo: '', endpoint: 'orgs/beste/dependabot/alerts?state=open&per_page=100' },
-    { kind: 'codeScanning', repo: '', endpoint: 'orgs/beste/code-scanning/alerts?state=open&per_page=100' },
-    { kind: 'secretScanning', repo: '', endpoint: 'orgs/beste/secret-scanning/alerts?state=open&per_page=100' },
+    { kind: 'advisories', repo: 'beste', endpoint: 'orgs/beste/security-advisories?per_page=100' },
+    { kind: 'dependabot', repo: 'beste', endpoint: 'orgs/beste/dependabot/alerts?state=open&per_page=100' },
+    { kind: 'codeScanning', repo: 'beste', endpoint: 'orgs/beste/code-scanning/alerts?state=open&per_page=100' },
+    { kind: 'secretScanning', repo: 'beste', endpoint: 'orgs/beste/secret-scanning/alerts?state=open&per_page=100' },
   );
-  const userRepos = await ghApi('users/jeromegamez/repos?type=owner&per_page=100');
-  const active = userRepos.filter((r) => !r.archived && !r.fork).map((r) => r.full_name);
-  tasks.push(...buildTasks(active));
+
+  try {
+    const viewer = await ghApiSingle('user');
+    const viewerLogin = typeof viewer?.login === 'string' ? viewer.login : '';
+    let userRepos;
+    if (viewerLogin.toLowerCase() === PERSONAL_OWNER) {
+      userRepos = await ghApiPaginated('user/repos?affiliation=owner&per_page=100');
+      userRepos = userRepos.filter((r) => r.owner?.login?.toLowerCase() === PERSONAL_OWNER);
+    } else {
+      out.errors.push({
+        kind: 'repos',
+        repo: PERSONAL_OWNER,
+        endpoint: 'user/repos?affiliation=owner&per_page=100',
+        message: `Authenticated as ${viewerLogin || 'unknown'}; private ${PERSONAL_OWNER} repositories were not enumerated`,
+      });
+      userRepos = await ghApiPaginated(`users/${PERSONAL_OWNER}/repos?type=owner&per_page=100`);
+    }
+    const active = userRepos.filter((r) => !r.archived && !r.fork).map((r) => r.full_name);
+    tasks.push(...buildTasks(active));
+  } catch (err) {
+    out.errors.push({
+      kind: 'repos',
+      repo: PERSONAL_OWNER,
+      endpoint: 'user/repos?affiliation=owner&per_page=100',
+      message: formatError(err),
+    });
+  }
 }
 
-const out = { advisories: [], dependabot: [], codeScanning: [], secretScanning: [] };
-
 await mapPool(tasks, CONCURRENCY, async (t) => {
-  const items = await ghApi(t.endpoint);
+  let items;
+  try {
+    items = await ghApiPaginated(t.endpoint);
+  } catch (err) {
+    // shortcut: 403/404 from repos with a feature disabled are ignored; upgrade if we need to audit which repos lack scanning
+    if (isFeatureUnavailableError(err)) {
+      return;
+    }
+    out.errors.push({
+      kind: t.kind,
+      repo: t.repo,
+      endpoint: t.endpoint,
+      message: formatError(err),
+    });
+    return;
+  }
+
   if (!Array.isArray(items) || items.length === 0) return;
+  const fallbackRepo = t.repo.includes('/') ? t.repo : '';
   if (t.kind === 'advisories') {
     const open = items.filter((a) => a.state !== 'published' && a.state !== 'closed');
-    out.advisories.push(...open.map(mapAdvisory(t.repo)));
+    out.advisories.push(...open.map(mapAdvisory(fallbackRepo)));
   } else if (t.kind === 'dependabot') {
-    out.dependabot.push(...items.map(mapDependabot(t.repo)));
+    out.dependabot.push(...items.map(mapDependabot(fallbackRepo)));
   } else if (t.kind === 'codeScanning') {
-    out.codeScanning.push(...items.map(mapCodeScan(t.repo)));
+    out.codeScanning.push(...items.map(mapCodeScan(fallbackRepo)));
   } else if (t.kind === 'secretScanning') {
-    out.secretScanning.push(...items.map(mapSecret(t.repo)));
+    out.secretScanning.push(...items.map(mapSecret(fallbackRepo)));
   }
 });
 
@@ -157,4 +265,15 @@ if (asJson) {
     'Secret Scanning Alerts (open)',
     out.secretScanning.map((a) => `${a.repo}#${a.number} | ${a.type} | ${a.state}`),
   );
+  if (out.errors.length > 0) {
+    printSection(
+      'Errors (Incomplete Coverage)',
+      out.errors.map((e) => `${e.repo} | ${e.kind} | ${e.endpoint} | ${e.message}`),
+    );
+  }
+}
+
+if (out.errors.length > 0) {
+  process.stderr.write(`error: security audit incomplete (${out.errors.length} failed request(s))\n`);
+  process.exitCode = 1;
 }

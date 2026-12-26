@@ -3,13 +3,16 @@
 // Usage: node fetch-status.mjs [owner1 owner2 ...] (defaults to: beste jeromegamez)
 
 import { execFile, execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const FETCH_ALERTS = resolve(__dirname, '../../security-audit/scripts/fetch-alerts.mjs');
+const INSTALLED_FETCH_ALERTS = resolve(__dirname, '../../security-audit/scripts/fetch-alerts.mjs');
+const SOURCE_FETCH_ALERTS = resolve(__dirname, '../../security-audit/scripts/executable_fetch-alerts.mjs');
+const FETCH_ALERTS = existsSync(INSTALLED_FETCH_ALERTS) ? INSTALLED_FETCH_ALERTS : SOURCE_FETCH_ALERTS;
 
 const DEFAULT_OWNERS = ['beste', 'jeromegamez'];
 const BOT_LOGINS = new Set(['renovate', 'dependabot', 'github-actions']);
@@ -199,11 +202,34 @@ const alertsPromise = useDefaultOwners
   ? execFileAsync(process.execPath, [FETCH_ALERTS, '--json'], {
       encoding: 'utf8',
       maxBuffer: 20 * 1024 * 1024,
-    }).then(({ stdout }) => JSON.parse(stdout))
-  : Promise.resolve(null);
+    })
+      .then(({ stdout }) => {
+        const parsed = JSON.parse(stdout);
+        return { data: parsed, errors: Array.isArray(parsed.errors) ? parsed.errors : [] };
+      })
+      .catch((err) => {
+        if (err.stdout) {
+          try {
+            const parsed = JSON.parse(err.stdout);
+            const errors = Array.isArray(parsed.errors) && parsed.errors.length
+              ? parsed.errors
+              : [{ endpoint: 'fetch-alerts', message: (err.stderr || err.message || 'fetch-alerts failed').trim() }];
+            return { data: parsed, errors };
+          } catch {
+            // fall through to catastrophic failure
+          }
+        }
+        return {
+          data: null,
+          errors: [{ endpoint: 'fetch-alerts', message: (err.stderr || err.message || 'fetch-alerts failed').trim() }],
+        };
+      })
+  : Promise.resolve({ data: null, errors: [] });
 
 const repos = owners.flatMap(fetchOwner);
-const alerts = await alertsPromise;
+const alertsResult = await alertsPromise;
+const alerts = alertsResult.data;
+const securityErrors = alertsResult.errors;
 
 const secByRepo = new Map();
 const bump = (repoName, key) => {
@@ -218,21 +244,45 @@ const bump = (repoName, key) => {
 };
 
 if (alerts) {
-  for (const a of alerts.advisories) bump(a.repo, 'advisories');
-  for (const a of alerts.dependabot) bump(a.repo, 'dependabot');
-  for (const a of alerts.codeScanning) bump(a.repo, 'codeScanning');
-  for (const a of alerts.secretScanning) bump(a.repo, 'secretScanning');
+  for (const a of alerts.advisories ?? []) bump(a.repo, 'advisories');
+  for (const a of alerts.dependabot ?? []) bump(a.repo, 'dependabot');
+  for (const a of alerts.codeScanning ?? []) bump(a.repo, 'codeScanning');
+  for (const a of alerts.secretScanning ?? []) bump(a.repo, 'secretScanning');
 }
 
 for (const r of repos) {
-  r.security = secByRepo.get(r.nameWithOwner) ?? {
-    advisories: 0,
-    dependabot: r.dependabotAlerts,
-    codeScanning: 0,
-    secretScanning: 0,
-    total: r.dependabotAlerts,
-  };
+  const rest = secByRepo.get(r.nameWithOwner);
+  if (rest) {
+    const dependabot = Math.max(rest.dependabot, r.dependabotAlerts);
+    r.security = {
+      advisories: rest.advisories,
+      dependabot,
+      codeScanning: rest.codeScanning,
+      secretScanning: rest.secretScanning,
+      total: rest.advisories + dependabot + rest.codeScanning + rest.secretScanning,
+    };
+  } else {
+    r.security = {
+      advisories: 0,
+      dependabot: r.dependabotAlerts,
+      codeScanning: 0,
+      secretScanning: 0,
+      total: r.dependabotAlerts,
+    };
+  }
 }
+
+const securityTotals = repos.reduce(
+  (acc, r) => {
+    acc.advisories += r.security.advisories;
+    acc.dependabot += r.security.dependabot;
+    acc.codeScanning += r.security.codeScanning;
+    acc.secretScanning += r.security.secretScanning;
+    acc.total += r.security.total;
+    return acc;
+  },
+  { advisories: 0, dependabot: 0, codeScanning: 0, secretScanning: 0, total: 0 },
+);
 
 process.stdout.write(
   JSON.stringify(
@@ -240,19 +290,10 @@ process.stdout.write(
       fetchedAt: new Date().toISOString(),
       owners,
       repoCount: repos.length,
-      securityTotals: alerts
-        ? {
-            advisories: alerts.advisories.length,
-            dependabot: alerts.dependabot.length,
-            codeScanning: alerts.codeScanning.length,
-            secretScanning: alerts.secretScanning.length,
-            total:
-              alerts.advisories.length +
-              alerts.dependabot.length +
-              alerts.codeScanning.length +
-              alerts.secretScanning.length,
-          }
-        : null,
+      securityScope: useDefaultOwners ? 'full' : 'dependabot-only',
+      securityIncomplete: securityErrors.length > 0,
+      securityErrors,
+      securityTotals,
       repos,
     },
     null,

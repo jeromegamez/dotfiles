@@ -10,17 +10,19 @@ Generate a status overview of all unarchived, non-fork repositories across `best
 
 ## Run
 
-Fetch live data via GraphQL and render it to a temporary HTML file (never commit generated HTML to git):
+Fetch live data via GraphQL and render it to a private temporary HTML file (never write to a shared predictable path like `/tmp/repo-status.html` and never commit generated HTML to git):
 
 ```bash
-node ~/.agents/skills/repo-status/scripts/fetch-status.mjs | node ~/.agents/skills/repo-status/scripts/render-html.mjs > /tmp/repo-status.html
+out="$(mktemp -d)/repo-status.html"
+node ~/.agents/skills/repo-status/scripts/fetch-status.mjs | node ~/.agents/skills/repo-status/scripts/render-html.mjs > "$out"
+printf '%s\n' "$out"
 ```
 
 Pass owner names to `fetch-status.mjs` to override the default (`beste jeromegamez`).
 
 ## Display
 
-- When `html_preview` and `html_render` are available, preview `/tmp/repo-status.html` with `html_preview` to get `contentHeight`, then display it inline with `html_render`.
-- Otherwise, summarize the JSON output in the terminal (or tell the user they can open `/tmp/repo-status.html`).
-- Never commit `/tmp/repo-status.html` or any generated report to git.
+- When `html_preview` and `html_render` are available, preview the generated `"$out"` path with `html_preview` to get `contentHeight`, then display it inline with `html_render`.
+- Otherwise, summarize the JSON output in the terminal (or tell the user they can open `"$out"`).
+- Never commit any generated report to git.
 - For full security triage (advisories, code scanning, secret scanning), defer to the `security-audit` skill.

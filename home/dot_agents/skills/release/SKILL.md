@@ -32,8 +32,10 @@ Cut a new release for a personal or `beste` repository.
    git tag -a x.y.z -m "Release x.y.z"
    git push origin x.y.z
    ```
-6. **Publish GitHub release**: pass the confirmed release notes (never `--generate-notes`):
+6. **Publish GitHub release**: pass the exact confirmed release notes without shell interpolation (never `--generate-notes`, and never `--notes "..."` because backticks, `$`, and quotes in Markdown expand in the shell). Use `--notes-file -` with a single-quoted heredoc (choosing a delimiter that does not appear in the notes) or write the confirmed text to a private temporary file (`mktemp`) and pass `--notes-file`:
    ```bash
-   gh release create x.y.z --title "x.y.z" --notes "<confirmed release notes>"
+   gh release create x.y.z --title "x.y.z" --notes-file - <<'RELEASE_NOTES'
+   <confirmed release notes>
+   RELEASE_NOTES
    ```
 7. Report the published release URL.

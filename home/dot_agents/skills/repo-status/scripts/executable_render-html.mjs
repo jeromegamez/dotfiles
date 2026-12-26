@@ -57,6 +57,7 @@ const humanPrs = allPrs.filter((p) => !p.isBot);
 const botPrs = allPrs.filter((p) => p.isBot);
 const humanPrCount = humanPrs.length;
 const botPrCount = botPrs.length;
+const totalPrs = repos.reduce((s, r) => s + (r.openPrCount ?? r.pullRequests.length), 0);
 const issueGroups = repos
   .map((r) => {
     const items = (r.issues ?? []).slice().sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
@@ -68,10 +69,18 @@ const issueGroups = repos
 const listedIssueCount = issueGroups.reduce((s, g) => s + g.items.length, 0);
 const totalAlerts = data.securityTotals?.total ?? repos.reduce((s, r) => s + secTotal(r), 0);
 const totalIssues = repos.reduce((s, r) => s + r.openIssues, 0);
+const securityErrors = Array.isArray(data.securityErrors) ? data.securityErrors : [];
+const securityIncomplete = Boolean(data.securityIncomplete || securityErrors.length > 0);
+const dependabotOnly = data.securityScope === 'dependabot-only';
 
 const owners = [...new Set(repos.map((r) => r.owner))];
 
 const attentionItems = [
+  ...(securityIncomplete
+    ? [
+        `<li><span class="badge warn">incomplete</span> Security coverage incomplete (${securityErrors.length} failed request${securityErrors.length === 1 ? '' : 's'})</li>`,
+      ]
+    : []),
   ...failingRepos.map(
     (r) =>
       `<li><span class="badge err">CI fail</span> <a href="${esc(r.url)}" target="_blank">${esc(r.nameWithOwner)}</a> <span class="dim">(${esc(r.defaultBranch)}, pushed ${relDate(r.pushedAt)})</span></li>`,
@@ -259,13 +268,13 @@ const html = `<!doctype html>
     </div>
     <div class="kpi">
       <div class="kpi-label">Open PRs</div>
-      <div class="kpi-val">${allPrs.length}</div>
-      <div class="kpi-sub">${humanPrCount} human · ${botPrCount} bot</div>
+      <div class="kpi-val">${totalPrs}</div>
+      <div class="kpi-sub">${humanPrCount} human · ${botPrCount} bot${allPrs.length < totalPrs ? ` (${allPrs.length} listed)` : ''}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Security & Issues</div>
-      <div class="kpi-val ${totalAlerts ? 'warn-txt' : ''}">${totalAlerts}</div>
-      <div class="kpi-sub">${esc(secBreakdown(data.securityTotals))} · ${totalIssues} issues</div>
+      <div class="kpi-val ${totalAlerts || securityIncomplete ? 'warn-txt' : ''}">${totalAlerts}${securityIncomplete ? '+' : ''}</div>
+      <div class="kpi-sub">${esc(secBreakdown(data.securityTotals))}${dependabotOnly ? ' (Dependabot only)' : ''}${securityIncomplete ? ' · incomplete' : ''} · ${totalIssues} issues</div>
     </div>
   </div>
 
@@ -281,7 +290,7 @@ const html = `<!doctype html>
   ${
     allPrs.length
       ? `<div class="section">
-          <div class="section-head"><h2>Open Pull Requests (${allPrs.length})</h2></div>
+          <div class="section-head"><h2>Open Pull Requests (${allPrs.length < totalPrs ? `${allPrs.length} of ${totalPrs}` : allPrs.length})</h2></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>PR</th><th>Status</th><th>Author · Updated</th></tr></thead>
