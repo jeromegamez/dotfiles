@@ -6,8 +6,8 @@
 {{-   $orig = fromJson $raw -}}
 {{- end -}}
 {{- $cfg := deepCopy $orig -}}
-{{- if not (hasKey $cfg "defaultProjectTrust") -}}
-{{-   $cfg = setValueAtPath "defaultProjectTrust" "always" $cfg -}}
+{{- if or (not (hasKey $cfg "defaultProjectTrust")) (eq (index $cfg "defaultProjectTrust") "always") -}}
+{{-   $cfg = setValueAtPath "defaultProjectTrust" "ask" $cfg -}}
 {{- end -}}
 {{- $cfg = setValueAtPath "quietStartup" "header" $cfg -}}
 {{- $cfg = setValueAtPath "showCacheMissNotices" true $cfg -}}

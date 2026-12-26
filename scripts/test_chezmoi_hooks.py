@@ -196,20 +196,26 @@ class ChezmoiHooksTests(unittest.TestCase):
             self.assertNotEqual(res_dir_link.returncode, 0)
             self.assertIn("is a directory", res_dir_link.stderr)
 
-    def test_pi_modify_settings_preserves_existing_default_project_trust(self) -> None:
-        existing = json.dumps({"defaultProjectTrust": "never", "packages": []})
-        result = render_template(
-            "home/private_dot_pi/agent/modify_private_settings.json",
-            {
-                "profile": "personal",
-                "personal": True,
-                "work": False,
-                "chezmoi": {"stdin": existing},
-            },
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        parsed = json.loads(result.stdout)
-        self.assertEqual(parsed["defaultProjectTrust"], "never")
+    def test_pi_modify_settings_defaults_to_ask_and_preserves_never(self) -> None:
+        base_data = {
+            "profile": "personal",
+            "personal": True,
+            "work": False,
+        }
+
+        for stdin_obj, expected in [
+            ({}, "ask"),
+            ({"defaultProjectTrust": "always", "packages": []}, "ask"),
+            ({"defaultProjectTrust": "never", "packages": []}, "never"),
+        ]:
+            with self.subTest(stdin=stdin_obj):
+                result = render_template(
+                    "home/private_dot_pi/agent/modify_private_settings.json",
+                    {**base_data, "chezmoi": {"stdin": json.dumps(stdin_obj)}},
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                parsed = json.loads(result.stdout)
+                self.assertEqual(parsed["defaultProjectTrust"], expected)
 
     def test_sudo_hook_refuses_to_overwrite_custom_pam_config(self) -> None:
         src = (
