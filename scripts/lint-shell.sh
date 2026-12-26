@@ -5,7 +5,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
-for dependency in chezmoi shellcheck shfmt zsh python3 jq; do
+for dependency in chezmoi shellcheck shfmt zsh python3 jq node; do
     if ! command -v "$dependency" >/dev/null 2>&1; then
         echo "Missing dependency: $dependency" >&2
         exit 1
@@ -29,7 +29,6 @@ work_lint_data='{
     "email": "test@example.invalid",
     "workGitSigningPublicKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyForTemplateRenderingOnly",
     "onepasswordAccount": "test",
-    "githubRateLimitTokenReference": "op://test/test/token",
     "homebrewPrefix": "/opt/homebrew"
 }'
 
@@ -156,6 +155,20 @@ done < <(find home scripts -type f -name '*.py' -print0)
 
 echo "Testing SSH generator scripts: scripts/test_ssh_generators.py"
 PYTHONPYCACHEPREFIX="$pycache_dir" python3 scripts/test_ssh_generators.py || record_failure
+checked=$((checked + 1))
+
+echo "Testing chezmoi hooks and templates: scripts/test_chezmoi_hooks.py"
+PYTHONPYCACHEPREFIX="$pycache_dir" python3 scripts/test_chezmoi_hooks.py || record_failure
+checked=$((checked + 1))
+
+while IFS= read -r -d '' mjs_file; do
+    echo "Linting node module: $mjs_file"
+    node --check "$mjs_file" || record_failure
+    checked=$((checked + 1))
+done < <(find home scripts -type f -name '*.mjs' -print0)
+
+echo "Testing skill scripts: scripts/test_skill_scripts.mjs"
+node --test scripts/test_skill_scripts.mjs || record_failure
 checked=$((checked + 1))
 
 for modify_file in \
