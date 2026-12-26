@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+umask 077
+
+{{- if eq .chezmoi.os "darwin" }}
+homebrew_bin={{ joinPath .homebrewPrefix "bin" | shellQuote }}
+export PATH="$homebrew_bin:$PATH"
+{{- end }}
+
+printf -v account '%s' {{ .onepasswordAccount | shellQuote }}
+{{- if .work }}
+vault="Employee"
+{{- else }}
+vault="Private"
+{{- end }}
+agent_out="${HOME}/.config/1Password/ssh/agent.toml"
+agent_dir="${agent_out%/*}"
+
+required_commands=(op python3)
+missing_commands=()
+for required_command in "${required_commands[@]}"; do
+    if ! command -v "$required_command" >/dev/null 2>&1; then
+        missing_commands+=("$required_command")
+    fi
+done
+
+if ((${#missing_commands[@]} > 0)); then
+    printf 'Cannot configure 1Password SSH agent isolation: missing required command(s): %s.\n' "${missing_commands[*]}" >&2
+    exit 1
+fi
+
+if [[ -d "$agent_out" ]]; then
+    echo "Refusing to write SSH agent config: $agent_out is a directory." >&2
+    exit 1
+fi
+
+install -d -m 700 "$agent_dir"
+agent_tmp="$(mktemp "$agent_dir/.agent.toml.XXXXXX")"
+agent_helper={{ joinPath .chezmoi.sourceDir "private_dot_config/chezmoi/scripts/generate_ssh_agent_config.py" | shellQuote }}
+cleanup() {
+    if [[ -n "${agent_tmp:-}" && -f "$agent_tmp" ]]; then
+        rm -f -- "$agent_tmp"
+    fi
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+op account list --format json |
+    python3 "$agent_helper" --account "$account" --vault "$vault" >"$agent_tmp"
+
+chmod 600 "$agent_tmp"
+if [[ -f "$agent_out" ]] && cmp -s "$agent_tmp" "$agent_out"; then
+    rm -f -- "$agent_tmp"
+else
+    mv -f "$agent_tmp" "$agent_out"
+fi
+
+echo "✓ Configured 1Password SSH agent isolation"

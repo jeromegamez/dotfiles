@@ -5,18 +5,16 @@ set -euo pipefail
 umask 077
 
 {{- if eq .chezmoi.os "darwin" }}
-homebrew_bin={{ joinPath .homebrewPrefix "bin" | quote }}
+homebrew_bin={{ joinPath .homebrewPrefix "bin" | shellQuote }}
 export PATH="$homebrew_bin:$PATH"
 {{- end }}
 
-account={{ .onepasswordAccount | quote }}
+printf -v account '%s' {{ .onepasswordAccount | shellQuote }}
 {{- if .work }}
 vault="Employee"
 {{- else }}
 vault="Private"
 {{- end }}
-agent_out="${HOME}/.config/1Password/ssh/agent.toml"
-agent_dir="${agent_out%/*}"
 out="${HOME}/.ssh/1Password/generated-hosts.conf"
 out_dir="${out%/*}"
 
@@ -29,20 +27,20 @@ for required_command in "${required_commands[@]}"; do
 done
 
 if ((${#missing_commands[@]} > 0)); then
-    printf 'Skipping 1Password SSH configuration: missing required command(s): %s.\n' "${missing_commands[*]}" >&2
-    printf 'Install them and rerun chezmoi apply; leaving %s and %s unchanged.\n' "$agent_out" "$out" >&2
+    printf 'Skipping 1Password SSH host generation: missing required command(s): %s.\n' "${missing_commands[*]}" >&2
+    printf 'Install them and rerun chezmoi apply; leaving %s unchanged.\n' "$out" >&2
     exit 0
 fi
 
-install -d -m 700 "$agent_dir" "$out_dir"
-agent_tmp="$(mktemp "$agent_dir/.agent.toml.XXXXXX")"
+if [[ -d "$out" ]]; then
+    echo "Refusing to write SSH hosts config: $out is a directory." >&2
+    exit 1
+fi
+
+install -d -m 700 "$out_dir"
 tmp="$(mktemp "$out_dir/.generated-hosts.XXXXXX")"
-agent_helper={{ joinPath .chezmoi.sourceDir "private_dot_config/chezmoi/scripts/generate_ssh_agent_config.py" | quote }}
-helper={{ joinPath .chezmoi.sourceDir "private_dot_config/chezmoi/scripts/generate_ssh_hosts.py" | quote }}
+helper={{ joinPath .chezmoi.sourceDir "private_dot_config/chezmoi/scripts/generate_ssh_hosts.py" | shellQuote }}
 cleanup() {
-    if [[ -n "${agent_tmp:-}" && -f "$agent_tmp" ]]; then
-        rm -f -- "$agent_tmp"
-    fi
     if [[ -n "${tmp:-}" && -f "$tmp" ]]; then
         rm -f -- "$tmp"
     fi
@@ -51,16 +49,6 @@ trap cleanup EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
-
-op account list --format json |
-    python3 "$agent_helper" --account "$account" --vault "$vault" >"$agent_tmp"
-
-chmod 600 "$agent_tmp"
-if [[ -f "$agent_out" ]] && cmp -s "$agent_tmp" "$agent_out"; then
-    rm -f -- "$agent_tmp"
-else
-    mv -f "$agent_tmp" "$agent_out"
-fi
 
 items_json="$(op --account "$account" --format json item list --vault "$vault" --categories "SSH Key")"
 if [[ "$(jq 'length' <<<"$items_json")" -gt 0 ]]; then
@@ -79,4 +67,4 @@ else
     mv -f "$tmp" "$out"
 fi
 
-echo "✓ Configured 1Password SSH agent and host configuration"
+echo "✓ Generated 1Password SSH host configuration"
