@@ -65,5 +65,6 @@ Only when a trigger clearly fits a decision point or finished task, suggest the 
 ## PHP
 
 - Use native types PHPStan/Psalm understand; use PHPDoc only for array shapes, generics, and templates.
+- Use multiline PHPDocs for classes, properties, and methods; keep inline `@var` type declarations on one line.
 - Mark parameters carrying secrets, credentials, tokens, or sensitive payloads with `#[SensitiveParameter]`. Do not chain raw HTTP, JSON, or mapper exceptions that retain sensitive inputs or response bodies.
 {{- end }}
