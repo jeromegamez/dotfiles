@@ -64,26 +64,28 @@
 -}}
 {{- end -}}
 {{- $onepasswordAccount = $onepasswordAccount | trim -}}
-{{- if not (regexMatch "^\\S+$" $onepasswordAccount) -}}
-{{-     fail "1Password account must not be empty or contain whitespace" -}}
+{{- if not (regexMatch "^(https?://)?[A-Za-z0-9._:@+-]+/?$" $onepasswordAccount) -}}
+{{-     fail "1Password account must be a valid account ID, shorthand, email, or sign-in address without whitespace or shell metacharacters" -}}
 {{- end -}}
 
 {{- $githubRateLimitTokenReference := "" -}}
-{{- if ne (get . "githubRateLimitTokenReference" | default "") "" -}}
-{{-     $githubRateLimitTokenReference = promptStringOnce
-            . "githubRateLimitTokenReference"
-            "1Password secret reference for the GitHub API rate-limit PAT"
-            (get . "githubRateLimitTokenReference")
+{{- if $personal -}}
+{{-     if ne (get . "githubRateLimitTokenReference" | default "") "" -}}
+{{-         $githubRateLimitTokenReference = promptStringOnce
+                . "githubRateLimitTokenReference"
+                "1Password secret reference for the GitHub API rate-limit PAT"
+                (get . "githubRateLimitTokenReference")
 -}}
-{{- else -}}
-{{-     $githubRateLimitTokenReference = promptStringOnce
-            . "githubRateLimitTokenReference"
-            "1Password secret reference for the GitHub API rate-limit PAT"
+{{-     else -}}
+{{-         $githubRateLimitTokenReference = promptStringOnce
+                . "githubRateLimitTokenReference"
+                "1Password secret reference for the GitHub API rate-limit PAT"
 -}}
-{{- end -}}
-{{- $githubRateLimitTokenReference = $githubRateLimitTokenReference | trim | trimAll "\"'" | trim -}}
-{{- if not (regexMatch "^op://[^/\\s]+/[^/\\s]+/[^\\r\\n]+$" $githubRateLimitTokenReference) -}}
-{{-     fail "GitHub API rate-limit PAT reference must be a valid op://vault/item/field reference" -}}
+{{-     end -}}
+{{-     $githubRateLimitTokenReference = $githubRateLimitTokenReference | trim | trimAll "\"'" | trim -}}
+{{-     if not (regexMatch "^op://[^/\\s]+/[^/\\s]+/[^\\r\\n]+$" $githubRateLimitTokenReference) -}}
+{{-         fail "GitHub API rate-limit PAT reference must be a valid op://vault/item/field reference" -}}
+{{-     end -}}
 {{- end -}}
 
 verbose = true
@@ -110,7 +112,9 @@ verbose = true
     workGitSigningPublicKey = {{ $workGitSigningPublicKey | quote }}
 {{- end }}
     onepasswordAccount = {{ $onepasswordAccount | quote }}
+{{- if $personal }}
     githubRateLimitTokenReference = {{ $githubRateLimitTokenReference | quote }}
+{{- end }}
 {{- if eq .chezmoi.os "darwin" }}
     homebrewPrefix = "/opt/homebrew"
 {{- end }}
