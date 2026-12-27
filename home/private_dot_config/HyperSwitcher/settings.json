@@ -1,0 +1,499 @@
+{
+  "global" : {
+    "hasCompletedOnboarding" : true,
+    "isAnonymousTelemetryEnabled" : true,
+    "lastSeenWhatsNewVersion" : "2.0",
+    "showsDockIcon" : true
+  },
+  "profiles" : [
+    {
+      "icon" : "spark",
+      "id" : "default",
+      "name" : "Default",
+      "settings" : {
+        "animatesQuickLayoutPlacement" : true,
+        "appShortcutModifiers" : {
+          "command" : true,
+          "control" : true,
+          "option" : true,
+          "shift" : true
+        },
+        "bindings" : [
+          {
+            "app" : {
+              "bundleIdentifier" : "com.ardia.browser",
+              "fallbackName" : "Ardia"
+            },
+            "displayOrder" : 1,
+            "id" : "DAE6E994-2B4E-4499-A810-B68652FDEF38",
+            "isPinned" : true,
+            "keyBinding" : {
+              "key" : "B",
+              "keyCode" : 11
+            },
+            "minimizedWindowPolicy" : "ignoreWhenCycling",
+            "shortcutLayer" : "base"
+          },
+          {
+            "app" : {
+              "bundleIdentifier" : "com.mitchellh.ghostty",
+              "fallbackName" : "Ghostty"
+            },
+            "displayOrder" : 2,
+            "id" : "D1585719-35A9-4119-9C13-6C08B1C5D367",
+            "isPinned" : true,
+            "keyBinding" : {
+              "key" : "T",
+              "keyCode" : 17
+            },
+            "minimizedWindowPolicy" : "ignoreWhenCycling",
+            "shortcutLayer" : "base"
+          },
+          {
+            "app" : {
+              "bundleIdentifier" : "com.jetbrains.PhpStorm",
+              "fallbackName" : "PhpStorm"
+            },
+            "displayOrder" : 3,
+            "id" : "F924FC19-9ADA-45EE-9BB7-5A1DA0AE8CA7",
+            "isPinned" : true,
+            "keyBinding" : {
+              "key" : "P",
+              "keyCode" : 35
+            },
+            "minimizedWindowPolicy" : "ignoreWhenCycling",
+            "shortcutLayer" : "base"
+          },
+          {
+            "app" : {
+              "bundleIdentifier" : "dev.zed.Zed",
+              "fallbackName" : "Zed"
+            },
+            "displayOrder" : 4,
+            "id" : "47A92B53-2248-4BBC-B8EA-7F72B61019A1",
+            "isPinned" : true,
+            "keyBinding" : {
+              "key" : "Z",
+              "keyCode" : 6
+            },
+            "minimizedWindowPolicy" : "ignoreWhenCycling",
+            "shortcutLayer" : "base"
+          }
+        ],
+        "builtInHyperKeySource" : "capsLock",
+        "cycleAppWindowsShortcutLayer" : "base",
+        "cycleWorkspaceWindowsShortcutLayer" : "base",
+        "cyclesLayoutShortcutsOnRepeat" : true,
+        "destinationBindings" : [
+
+        ],
+        "directShortcutWindowSelectionMode" : "intelligent",
+        "focusedAppWindowSwitchingMode" : "cycleAllWindows",
+        "hyperDragSnapping" : "screenEdgesAndWindows",
+        "hyperDragStartDistance" : 24,
+        "hyperHistoryNavigationMode" : "off",
+        "isHyperDragEnabled" : true,
+        "isHyperDragWithoutClickEnabled" : false,
+        "isLayoutCreatorEnabled" : true,
+        "isLayoutEnabled" : true,
+        "isSecondHyperLayerEnabled" : false,
+        "isShortcutReplayEnabled" : false,
+        "layoutActionKey" : {
+          "keyBinding" : {
+            "key" : "M",
+            "keyCode" : 46
+          },
+          "kind" : "custom"
+        },
+        "layoutCreatorFocusBehavior" : "focusNextWindow",
+        "layoutShortcuts" : [
+          {
+            "action" : "leftHalf",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "←",
+                "keyCode" : 123
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "rightHalf",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "→",
+                "keyCode" : 124
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "topHalf",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "↑",
+                "keyCode" : 126
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "bottomHalf",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "↓",
+                "keyCode" : 125
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "topLeftQuarter",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "U",
+                "keyCode" : 32
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "topRightQuarter",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "I",
+                "keyCode" : 34
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "bottomLeftQuarter",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "J",
+                "keyCode" : 38
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "bottomRightQuarter",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "K",
+                "keyCode" : 40
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "maximize",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "↩",
+                "keyCode" : 36
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "center",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "C",
+                "keyCode" : 8
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : true,
+                "control" : true,
+                "option" : true,
+                "shift" : true
+              }
+            }
+          },
+          {
+            "action" : "restore",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "R",
+                "keyCode" : 15
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : true,
+                "control" : true,
+                "option" : true,
+                "shift" : true
+              }
+            }
+          },
+          {
+            "action" : "larger",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "=",
+                "keyCode" : 24
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "smaller",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "-",
+                "keyCode" : 27
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "maximizeHeight",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "↑",
+                "keyCode" : 126
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : true
+              }
+            }
+          },
+          {
+            "action" : "nextDisplay",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "→",
+                "keyCode" : 124
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : true,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "previousDisplay",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "←",
+                "keyCode" : 123
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : true,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "firstThird",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "D",
+                "keyCode" : 2
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "centerThird",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "F",
+                "keyCode" : 3
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "lastThird",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "G",
+                "keyCode" : 5
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "firstTwoThirds",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "E",
+                "keyCode" : 14
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "lastTwoThirds",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "T",
+                "keyCode" : 17
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : false,
+                "control" : true,
+                "option" : true,
+                "shift" : false
+              }
+            }
+          },
+          {
+            "action" : "almostMaximize",
+            "shortcut" : {
+              "keyBinding" : {
+                "key" : "F",
+                "keyCode" : 3
+              },
+              "layer" : "base",
+              "modifiers" : {
+                "command" : true,
+                "control" : true,
+                "option" : true,
+                "shift" : true
+              }
+            }
+          }
+        ],
+        "movesReopenedWindowsToPointerDisplay" : false,
+        "quickLayoutAnimationDuration" : 0.2,
+        "quickLayoutAppearance" : "compact",
+        "quickLayoutHoldDuration" : 0.5,
+        "shortcutCheatSheetShortcut" : {
+          "keyBinding" : {
+            "key" : "\/",
+            "keyCode" : 44
+          },
+          "layer" : "base"
+        },
+        "shortcutGroups" : [
+
+        ],
+        "showsFocusedWindowFlash" : false,
+        "temporaryShortcutTargetMode" : "focusedWindow",
+        "tidyUp" : {
+          "commonLayouts" : true,
+          "nearbyEdges" : true,
+          "offscreenWindows" : true,
+          "outerScreenGaps" : false,
+          "oversizedWindows" : true,
+          "splitGaps" : true,
+          "tinyOverlaps" : true
+        },
+        "usesInternalHyperKey" : false,
+        "usesPreciseWindowFocus" : true,
+        "usesVimNavigationKeys" : true,
+        "windowHistoryBackShortcutLayer" : "base",
+        "windowLayoutGap" : "standard",
+        "windowResizeEdgeBehavior" : "ignoreEdges",
+        "windowResizeGridDensity" : "standard"
+      }
+    }
+  ],
+  "schemaVersion" : 2
+}

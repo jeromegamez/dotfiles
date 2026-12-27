@@ -6,6 +6,11 @@
 .local/bin/pi
 .local/bin/update-aws-session-manager-plugin
 {{ end }}
+{{ if or (ne .chezmoi.os "darwin") (not .personal) }}
+.config/HyperSwitcher
+.config/HyperSwitcher/**
+Library/Application Support/HyperSwitcher
+{{ end }}
 {{ if or (ne .chezmoi.os "darwin") (not .work) }}
 Library/Preferences/io.rancherdesktop.profile.defaults.plist
 {{ end }}

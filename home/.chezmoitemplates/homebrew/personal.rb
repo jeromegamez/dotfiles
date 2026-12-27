@@ -19,6 +19,7 @@ cask "droplr" # Screenshot and screen recorder
 cask "fantastical" # Calendar software
 cask "fastmail" # Email client
 cask "feed-the-beast" # Minecraft mod downloader and manager
+cask "swiftedmind/cli/hyperswitcher", trusted: true # App switching and window layouts
 cask "karabiner-elements" # Keyboard customizer
 cask "keepassxc" # Password manager app
 cask "jetbrains-toolbox" # JetBrains tools manager
