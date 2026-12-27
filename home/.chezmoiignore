@@ -2,6 +2,7 @@
 .chezmoiscripts/darwin/**
 .config/homebrew/**
 .local/bin/brew-maintenance
+.local/bin/mac-power
 .local/bin/pi
 .local/bin/update-aws-session-manager-plugin
 {{ end }}
@@ -25,6 +26,7 @@ Library/Preferences/io.rancherdesktop.profile.defaults.plist
 .cookiecutterrc
 .gemini/**
 .local/bin/git-exclude-ai
+.local/bin/mac-power
 .local/bin/pi
 .pi/**
 .ssh/id_ed25519_git_signing

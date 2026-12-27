@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+case "${1:-}" in
+    awake)
+        label=name.gamez.caffeinate
+        if /bin/launchctl list "$label" >/dev/null 2>&1; then
+            /bin/launchctl remove "$label"
+            /usr/bin/osascript -e 'display notification "Normal sleep settings restored" with title "Caffeinate"'
+        else
+            /bin/launchctl submit -l "$label" -- /usr/bin/caffeinate -di
+            /usr/bin/osascript -e 'display notification "Keeping Mac and displays awake" with title "Caffeinate"'
+        fi
+        ;;
+    displays)
+        # Let Hyper's key releases finish before they can wake the displays.
+        /bin/sleep 0.5
+        /usr/bin/pmset displaysleepnow
+        ;;
+    sleep)
+        if /usr/bin/osascript -e 'display dialog "Put this Mac to sleep?" buttons {"Cancel", "Sleep"} default button "Sleep" cancel button "Cancel"' >/dev/null; then
+            /usr/bin/pmset sleepnow
+        fi
+        ;;
+    *)
+        echo "Usage: mac-power awake|displays|sleep" >&2
+        exit 1
+        ;;
+esac

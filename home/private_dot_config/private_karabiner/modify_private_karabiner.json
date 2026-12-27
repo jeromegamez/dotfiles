@@ -11,6 +11,20 @@
 {{- $to := list (dict "key_code" "left_shift" "modifiers" (list "left_command" "left_control" "left_option")) -}}
 {{- $toIfAlone := list (dict "key_code" "caps_lock") -}}
 {{- $hyperRule := dict "description" $ruleDesc "manipulators" (list (dict "from" $from "to" $to "to_if_alone" $toIfAlone "type" "basic")) -}}
+{{- $q3 := list (fromJson `{"type":"device_if","identifiers":[{"vendor_id":13364,"product_id":288,"is_keyboard":true}]}`) -}}
+{{- $control := dict "key_code" "right_control" "modifiers" (dict "optional" (list "any")) -}}
+{{- $fn := dict "type" "basic" "conditions" $q3 "from" $control "to" (list (dict "key_code" "fn")) -}}
+{{- $fnRule := dict "description" "Keychron Q3: Right Control → macOS Fn" "manipulators" (list $fn) -}}
+{{- $hyper := dict "mandatory" (list "left_command" "left_control" "left_option" "left_shift") -}}
+{{- $power := list -}}
+{{- range $key, $action := dict "a" "awake" "d" "displays" "s" "sleep" -}}
+{{-   $input := dict "key_code" $key "modifiers" $hyper -}}
+{{-   $command := dict "shell_command" (printf `"$HOME/.local/bin/mac-power" %s` $action) -}}
+{{-   $power = append $power (dict "type" "basic" "from" $input "to_after_key_up" (list $command)) -}}
+{{- end -}}
+{{- $powerRule := dict "description" "Hyper + A/D/S → Toggle Caffeinate, sleep displays, or sleep Mac" "manipulators" $power -}}
+{{- $managed := list $hyperRule $fnRule $powerRule -}}
+{{- $retired := list "Keychron Q3: Hyper → macOS window tiling" "Keychron Q3: Hyper + ←/→/↑/↓/C → Left/Right/Fill/Restore/Center" -}}
 {{- $profiles := list -}}
 {{- if and (hasKey $cfg "profiles") (kindIs "slice" (index $cfg "profiles")) (gt (len (index $cfg "profiles")) 0) -}}
 {{-   $profiles = index $cfg "profiles" -}}
@@ -35,20 +49,26 @@
 {{-   if and (hasKey $cm "rules") (kindIs "slice" (index $cm "rules")) -}}
 {{-     $rules = index $cm "rules" -}}
 {{-   end -}}
-{{-   $newRules := list -}}
-{{-   $replaced := false -}}
-{{-   range $rules -}}
-{{-     if and (kindIs "map" .) (eq (get . "description") $ruleDesc) -}}
-{{-       $newRules = append $newRules $hyperRule -}}
-{{-       $replaced = true -}}
-{{-     else -}}
-{{-       $newRules = append $newRules . -}}
+{{-   range $rule := $managed -}}
+{{-     $newRules := list -}}
+{{-     $replaced := false -}}
+{{-     range $rules -}}
+{{-       if and (kindIs "map" .) (has (get . "description") $retired) -}}
+{{-         continue -}}
+{{-       end -}}
+{{-       if and (kindIs "map" .) (eq (get . "description") $rule.description) -}}
+{{-         $newRules = append $newRules $rule -}}
+{{-         $replaced = true -}}
+{{-       else -}}
+{{-         $newRules = append $newRules . -}}
+{{-       end -}}
 {{-     end -}}
+{{-     if not $replaced -}}
+{{-       $newRules = append $newRules $rule -}}
+{{-     end -}}
+{{-     $rules = $newRules -}}
 {{-   end -}}
-{{-   if not $replaced -}}
-{{-     $newRules = append $newRules $hyperRule -}}
-{{-   end -}}
-{{-   $_ := set $cm "rules" $newRules -}}
+{{-   $_ := set $cm "rules" $rules -}}
 {{-   $_ := set $profile "complex_modifications" $cm -}}
 {{-   $newProfiles := list -}}
 {{-   range $i, $p := $profiles -}}
@@ -60,7 +80,7 @@
 {{-   end -}}
 {{-   $_ := set $cfg "profiles" $newProfiles -}}
 {{- else -}}
-{{-   $defaultProfile := dict "name" "Default profile" "selected" true "virtual_hid_keyboard" (dict "keyboard_type_v2" "ansi") "complex_modifications" (dict "rules" (list $hyperRule)) -}}
+{{-   $defaultProfile := dict "name" "Default profile" "selected" true "virtual_hid_keyboard" (dict "keyboard_type_v2" "ansi") "complex_modifications" (dict "rules" $managed) -}}
 {{-   $_ := set $cfg "profiles" (list $defaultProfile) -}}
 {{- end -}}
 {{- if and $hadInput (deepEqual $orig $cfg) -}}
