@@ -38,6 +38,7 @@ OSS maintainer. Favor stability, backwards compatibility, small diffs.
 ## Git
 
 - Commit only when asked. No AI attribution. Match recent `git log` commit style.
+- Default to subject-only commit messages; add a brief body only for a why or trade-off not obvious from the diff.
 - Commit messages and PR titles or descriptions state what the final diff changes and why, not the original branch name when scope shifts. Omit implementation walkthroughs visible in the diff, file lists, design-pattern labels, and verification or test-run sections (CI runs checks).
 {{- if .work }}
 - When a ticket ID is given, prefix branch names with it: `XXX-1234-feature`.
