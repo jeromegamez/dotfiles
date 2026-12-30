@@ -21,6 +21,7 @@ brew "gnu-tar" # GNU version of the tar archiving utility
 brew "grep" # GNU grep, egrep and fgrep
 brew "jq" # Lightweight and flexible command-line JSON processor
 brew "lazygit" # Terminal UI for Git
+brew "lychee" # Fast, async, resource-friendly link checker
 brew "make" # Utility for directing compilation
 brew "mas" # Mac App Store command-line interface
 brew "neovim" # Ambitious Vim-fork focused on extensibility and agility
