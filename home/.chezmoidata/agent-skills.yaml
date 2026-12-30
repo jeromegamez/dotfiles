@@ -27,6 +27,9 @@ agentSkills:
           - research
           - wizard
           - writing-for-agents
+      - source: janestreet/agent_skills
+        skills:
+          - socratic-tutor
     personal:
       - source: trailofbits/skills
         skills:
