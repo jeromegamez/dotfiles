@@ -3,7 +3,7 @@
     "hasCompletedOnboarding" : true,
     "isAnonymousTelemetryEnabled" : true,
     "lastSeenWhatsNewVersion" : "2.0",
-    "showsDockIcon" : true
+    "showsDockIcon" : false
   },
   "profiles" : [
     {
