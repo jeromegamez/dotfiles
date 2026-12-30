@@ -180,6 +180,14 @@ defaults write -g NSSplitViewItemSidebarDefaultsToFloatingAppearance -bool false
 defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
 defaults write com.apple.universalaccess reduceMotion -bool true
 
+### Peel
+
+if [[ -d /Applications/Peel.app ]]; then
+    defaults write com.tuguidragos.Peel watchesTrash -bool true
+    defaults write com.tuguidragos.Peel showsInMenuBar -bool true
+    defaults write com.tuguidragos.Peel hidesFromDock -bool true
+fi
+
 for app in Finder Dock SystemUIServer; do
     killall "$app" >/dev/null 2>&1 || true
 done

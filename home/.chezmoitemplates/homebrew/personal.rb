@@ -25,9 +25,9 @@ cask "keepassxc" # Password manager app
 cask "jetbrains-toolbox" # JetBrains tools manager
 cask "microsoft-office" # Office suite
 cask "microsoft-teams" # Meet, chat, call, and collaborate in just one place
-cask "mole-app" # Deep clean, analyze, and optimize app
 cask "openlogi" # Local-first alternative to Logitech Options+ for HID++ devices
 cask "orbstack" # Replacement for Docker Desktop
+cask "peel" # App uninstaller and disk space cleaner
 cask "prismlauncher" # Minecraft launcher
 cask "shottr" # Screenshot measurement and annotation tool
 cask "signal" # Instant messaging application focusing on security

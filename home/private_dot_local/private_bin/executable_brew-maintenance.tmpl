@@ -39,6 +39,6 @@ if ! "$brew_bin" cleanup; then
 fi
 
 echo "==> brew bundle cleanup (dry-run)"
-"$brew_bin" bundle cleanup --file="$brewfile" || true
+"$brew_bin" bundle cleanup --file="$brewfile" </dev/null || true
 
 echo "✓ Homebrew maintenance done"

@@ -89,6 +89,10 @@ if [[ -x "$xdg_bin_dir/composer" ]]; then
     run_step "composer global update --with-all-dependencies" "$xdg_bin_dir/composer" global update --with-all-dependencies || true
 fi
 
+if command -v peel >/dev/null 2>&1; then
+    run_step "peel updates" peel updates || true
+fi
+
 if ((${#failed_steps[@]} > 0)); then
     printf '✗ Maintenance failed for: %s\n' "${failed_steps[*]}" >&2
     exit 1
