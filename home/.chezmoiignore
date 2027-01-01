@@ -34,6 +34,8 @@ Library/Preferences/io.rancherdesktop.profile.defaults.plist
 .local/bin/mac-power
 .local/bin/pi
 .pi/**
+.ssh/config.d/cloud-01.conf
+.ssh/config.d/mini.conf
 .ssh/id_ed25519_git_signing
 .ssh/id_ed25519_git_signing.pub
 {{ end }}
