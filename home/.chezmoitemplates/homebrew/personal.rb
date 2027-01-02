@@ -29,6 +29,7 @@ cask "openlogi" # Local-first alternative to Logitech Options+ for HID++ devices
 cask "orbstack" # Replacement for Docker Desktop
 cask "peel" # App uninstaller and disk space cleaner
 cask "prismlauncher" # Minecraft launcher
+cask "rex-app" # Terminal multiplexer with persistent sessions
 cask "shottr" # Screenshot measurement and annotation tool
 cask "signal" # Instant messaging application focusing on security
 cask "steam" # Video game digital distribution service
